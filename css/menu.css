@@ -1,0 +1,315 @@
+/* ==========================================================================
+   BOTANICAL COLLIMATOR — Menus, Cards, Modals & Screen Transitions
+   ========================================================================== */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px) scale(0.99);
+  transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s ease;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+/* Glass Conservatory Panel */
+.conservatory-panel {
+  width: min(520px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  background: linear-gradient(165deg, rgba(16, 45, 39, 0.88) 0%, rgba(20, 34, 31, 0.94) 100%);
+  border: 1.5px solid rgba(198, 155, 82, 0.48);
+  border-radius: 18px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(168, 228, 229, 0.22),
+    inset 0 0 36px rgba(57, 123, 88, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 24px 22px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(198, 155, 82, 0.25);
+}
+
+.panel-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3.4vw, 1.65rem);
+  letter-spacing: 0.08em;
+  color: var(--color-warm-cream);
+}
+
+/* Main Menu Hero */
+.menu-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.menu-emblem {
+  width: 68px;
+  height: 68px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--color-brass);
+  background: radial-gradient(circle at 35% 30%, rgba(168, 228, 229, 0.3), rgba(57, 123, 88, 0.35) 65%, rgba(16, 45, 39, 0.9));
+  box-shadow: 0 0 24px rgba(168, 228, 229, 0.22), inset 0 0 14px rgba(198, 155, 82, 0.3);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.menu-emblem::before {
+  content: '';
+  width: 26px;
+  height: 26px;
+  border-radius: 0 75% 0 75%;
+  background: linear-gradient(135deg, var(--color-sterilized-green), var(--color-botanical-green));
+  transform: rotate(-12deg);
+  box-shadow: 0 0 10px rgba(140, 226, 162, 0.45);
+}
+
+.menu-kicker {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--color-glass-cyan);
+  margin-bottom: 6px;
+}
+
+.menu-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 5vw, 2.35rem);
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+  color: var(--color-warm-cream);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+}
+
+.menu-tagline {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--color-sage);
+  max-width: 38ch;
+  line-height: 1.45;
+}
+
+/* Brass & Glass Buttons */
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn {
+  appearance: none;
+  min-height: 46px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(198, 155, 82, 0.5);
+  background: rgba(20, 46, 40, 0.85);
+  color: var(--color-warm-cream);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn:hover {
+  border-color: var(--color-brass-light);
+  background: rgba(41, 90, 72, 0.72);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-botanical-green) 0%, #275C41 100%);
+  border-color: var(--color-brass);
+  color: #FFF9EE;
+  box-shadow: 0 6px 20px rgba(57, 123, 88, 0.38);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #438E66 0%, var(--color-botanical-green) 100%);
+}
+
+.btn-brass {
+  background: linear-gradient(135deg, var(--color-brass) 0%, var(--color-brass-dark) 100%);
+  border-color: var(--color-brass-light);
+  color: #161E1A;
+}
+
+.btn-danger {
+  background: rgba(217, 76, 76, 0.22);
+  border-color: rgba(217, 76, 76, 0.65);
+  color: #FFD9D9;
+}
+
+.btn-small {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.86rem;
+}
+
+.btn-ghost {
+  background: rgba(16, 45, 39, 0.55);
+  border-color: rgba(168, 228, 229, 0.28);
+}
+
+/* Info / Settings Lists */
+.guide-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.guide-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(168, 228, 229, 0.06);
+  border: 1px solid rgba(168, 228, 229, 0.16);
+}
+
+.guide-card h3 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  color: var(--color-glass-cyan);
+}
+
+.guide-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--color-warm-cream);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(168, 228, 229, 0.12);
+}
+
+.setting-row label {
+  font-size: 0.94rem;
+  color: var(--color-warm-cream);
+}
+
+.range-input {
+  width: 140px;
+  accent-color: var(--color-brass);
+  min-height: 36px;
+}
+
+/* Level Select Grid */
+.level-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.level-card {
+  text-align: left;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(198, 155, 82, 0.35);
+  background: rgba(18, 42, 37, 0.82);
+  color: var(--color-warm-cream);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.level-card:hover:not(:disabled) {
+  border-color: var(--color-glass-cyan);
+  background: rgba(34, 78, 65, 0.72);
+}
+
+.level-card:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.level-card-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--color-warm-cream);
+}
+
+.level-card-meta {
+  font-size: 0.8rem;
+  color: var(--color-sage);
+}
+
+.level-stars {
+  font-size: 1.05rem;
+  color: var(--color-brass-light);
+  letter-spacing: 0.08em;
+}
+
+.toast-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + var(--safe-bottom));
+  transform: translateX(-50%) translateY(16px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(16, 45, 39, 0.95);
+  border: 1px solid var(--color-brass);
+  color: var(--color-warm-cream);
+  font-size: 0.86rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 60;
+}
+
+.toast-banner.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

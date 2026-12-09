@@ -1,0 +1,45 @@
+/* ==========================================================================
+   BOTANICAL COLLIMATOR — Responsive Mobile & Desktop Layout
+   ========================================================================== */
+
+@media (min-width: 640px) {
+  .level-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .conservatory-panel {
+    padding: 28px 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .conservatory-panel {
+    padding: 18px 14px;
+    border-radius: 14px;
+  }
+
+  .menu-row {
+    grid-template-columns: 1fr;
+  }
+
+  .btn {
+    min-height: 48px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .screen {
+    justify-content: flex-start;
+  }
+
+  .menu-emblem {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 6px;
+  }
+
+  .menu-hero {
+    margin-bottom: 12px;
+  }
+}
