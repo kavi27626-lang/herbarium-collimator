@@ -28,4 +28,22 @@ describe('Playable Levels Simulation', (it) => {
     assert(lvl.spores.totalContamination < 10, `contamination too high: ${lvl.spores.totalContamination}`);
     assertEqual(lvl.sterilization.areAllCompleted(), true, 'Level 1 tray should complete sterilization');
   });
+
+  it('completes Level 2 by sealing Orchid tray and routing BOTH + Tidal Bypass', () => {
+    const lvl = createLevelInstance(2);
+    const vSplit = lvl.valves.find((v) => v.id === 'v_split');
+    const vBypass = lvl.valves.find((v) => v.id === 'v_bypass');
+    const orchid = lvl.trays.find((t) => t.id === 't2');
+
+    orchid.onActivate(); // seal Orchid tray
+    vBypass.onActivate(); // enable tidal bypass
+    vSplit.onActivate(); // B
+    vSplit.onActivate(); // BOTH
+
+    stepLevel(lvl, 12);
+
+    assert(lvl.pressure.criticalFailureChamber === null, 'Level 2 should stay safe');
+    assert(lvl.spores.totalContamination < 15, `contamination too high: ${lvl.spores.totalContamination}`);
+    assertEqual(lvl.sterilization.areAllCompleted(), true, 'Both Level 2 trays should complete');
+  });
 });
