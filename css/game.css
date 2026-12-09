@@ -1,0 +1,224 @@
+/* ==========================================================================
+   BOTANICAL COLLIMATOR — Gameplay HUD, Inspector & Modal Overlays
+   ========================================================================== */
+
+.hud-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(10px + var(--safe-left));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease;
+}
+
+.hud-layer.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hud-top {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(16, 45, 39, 0.88);
+  border: 1px solid rgba(198, 155, 82, 0.45);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.hud-title-block {
+  min-width: 0;
+}
+
+.hud-level-name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--color-warm-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-objective {
+  font-size: 0.76rem;
+  color: var(--color-sage);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-controls {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hud-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(198, 155, 82, 0.45);
+  background: rgba(20, 48, 41, 0.92);
+  color: var(--color-warm-cream);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-icon-btn:hover {
+  border-color: var(--color-glass-cyan);
+}
+
+.hud-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hud-pill {
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(16, 45, 39, 0.86);
+  border: 1px solid rgba(168, 228, 229, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-pill-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-sage);
+}
+
+.hud-pill-val {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-warm-cream);
+}
+
+.hud-pill-val.is-safe { color: var(--color-sterilized-green); }
+.hud-pill-val.is-warn { color: var(--color-warning-orange); }
+.hud-pill-val.is-danger { color: var(--color-danger-red); }
+.hud-pill-val.is-ebb { color: var(--color-glass-cyan); }
+.hud-pill-val.is-flood { color: var(--color-warning-orange); }
+
+.hud-bottom {
+  pointer-events: auto;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.inspector-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(16, 45, 39, 0.9);
+  border: 1px solid rgba(198, 155, 82, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.inspector-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.inspector-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-brass-light);
+}
+
+.inspector-detail {
+  font-size: 0.78rem;
+  color: var(--color-sage);
+}
+
+.inspector-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hint-banner {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(20, 46, 40, 0.95);
+  border: 1px solid var(--color-glass-cyan);
+  color: var(--color-glass-cyan);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.stat-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(168, 228, 229, 0.07);
+  border: 1px solid rgba(168, 228, 229, 0.18);
+}
+
+.stat-box-label {
+  font-size: 0.72rem;
+  color: var(--color-sage);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stat-box-val {
+  font-family: var(--font-mono);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--color-warm-cream);
+  margin-top: 2px;
+}
+
+@media (max-width: 520px) {
+  .hud-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inspector-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .inspector-actions {
+    justify-content: flex-end;
+  }
+}
