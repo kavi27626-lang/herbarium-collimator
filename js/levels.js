@@ -42,6 +42,16 @@ export const LEVEL_CATALOG = [
     maxContamination: 10,
     targetTime: 65,
     actionLimit: null
+  },
+  {
+    id: 4,
+    name: 'The Pressure Glasshouse',
+    difficulty: 'Medium–Hard',
+    theme: 'Multi-Chamber Glass Conservatory',
+    objective: 'Balance interconnected autoclaves, isolate surges, and use emergency vents.',
+    maxContamination: 10,
+    targetTime: 75,
+    actionLimit: null
   }
 ];
 
@@ -53,7 +63,8 @@ export function createLevelInstance(levelId, particles = null) {
   const builders = {
     1: buildLevel1,
     2: buildLevel2,
-    3: buildLevel3
+    3: buildLevel3,
+    4: buildLevel4
   };
   const builder = builders[levelId] || buildLevel1;
   return builder(particles);
@@ -258,6 +269,68 @@ function buildLevel3(particles) {
       if (!b1.active) return 'Deploy the West Glass Shield (b1) to block spores from the left vent.';
       if (fan1.mode === 'OFF') return 'Set Conservatory Louvre (center bottom) to UP to disperse drifting spores.';
       return 'Keep Manifold Regulator at 76 kPa and Alpha Governor at 56 kPa.';
+    }
+  };
+}
+
+function buildLevel4(particles) {
+  const meta = getLevelMeta(4);
+  const regHigh = createMechanism({ id: 'reg_high', kind: 'regulator', label: 'Primary Regulator', steps: [60, 74, 94], value: 94, x: 105, y: 150 });
+  const vIsoHigh = createMechanism({ id: 'v_iso_high', kind: 'isolation', label: 'High-Feed Isolation', open: true, x: 265, y: 195 });
+  const vBridge = createMechanism({ id: 'v_bridge', kind: 'isolation', label: 'Cross-Balance Valve', open: false, x: 320, y: 385 });
+  const relMid = createMechanism({ id: 'rel_mid', kind: 'relief', label: 'Mid Relief Vent', chamberId: 'c_west', ventAmount: 28, x: 120, y: 335 });
+  const vBypass = createMechanism({ id: 'v_bypass', kind: 'bypass', label: 'East Tidal Bypass', open: false, x: 475, y: 270 });
+
+  const b1 = createProtectiveBarrier({ id: 'b1', label: 'Center Glass Shield', x: 320, y: 505, width: 90, height: 14, angle: Math.PI / 2, active: true });
+
+  const chambers = [
+    { id: 'src_high', role: 'source', label: 'Main Boiler', x: 195, y: 150, basePressure: 94, regulatorId: 'reg_high' },
+    { id: 'src_aux', role: 'source', label: 'Aux Boiler', x: 475, y: 150, basePressure: 64 },
+    { id: 'c_west', role: 'sterilization', label: 'West Autoclave', x: 195, y: 385, initialPressure: 78, minSafe: 52, maxSafe: 78, criticalLimit: 90, criticalTolerance: 5.5 },
+    { id: 'c_east', role: 'sterilization', label: 'East Autoclave', x: 475, y: 385, initialPressure: 25, minSafe: 50, maxSafe: 76, criticalLimit: 92, criticalTolerance: 5.5 }
+  ];
+
+  const pipes = [
+    { id: 'p1', from: 'src_high', to: 'c_west', valveId: 'v_iso_high', tidalMode: 'neutral', conductance: 0.7 },
+    { id: 'p2', from: 'src_aux', to: 'c_east', bypassValveId: 'v_bypass', tidalMode: 'flood-favored', conductance: 0.68 },
+    { id: 'p3', from: 'c_west', to: 'c_east', valveId: 'v_bridge', tidalMode: 'neutral', conductance: 0.65 }
+  ];
+
+  const trays = [
+    createTray({
+      id: 't1', label: 'Camellia Tray', specimen: 'Camellia Japonica', chamberId: 'c_west',
+      x: 195, y: 520, sealed: true, minPressure: 52, maxPressure: 78, requiredDuration: 6.0, maxContamination: 10
+    }),
+    createTray({
+      id: 't2', label: 'Magnolia Tray', specimen: 'Star Magnolia', chamberId: 'c_east',
+      x: 475, y: 520, sealed: false, minPressure: 50, maxPressure: 76, requiredDuration: 6.0, maxContamination: 10
+    })
+  ];
+
+  const valves = [regHigh, vIsoHigh, vBridge, relMid, vBypass];
+  const network = new AutoclaveNetwork({ chambers, valves, pipes });
+  const pressure = new PressureSystem(network, particles);
+  const tides = new TidalController({ ebbDuration: 9, floodDuration: 9, initialState: TIDE_STATES.EBB, surgeStrength: 10 });
+  const airflow = new AirflowController({ windX: 25, windY: 0, tideWindFactor: 0.5, barriers: [b1] });
+  const spores = new SporeManager({
+    emitters: [{ id: 'e1', x: 560, y: 520, rate: 1.0, spread: 16 }],
+    maxContamination: 10
+  }, airflow);
+  const sterilization = new SterilizationManager(trays, network, particles);
+
+  return {
+    meta, network, pressure, tides, airflow, spores, sterilization,
+    valves, regulators: [regHigh], trays, barriers: [b1], airflows: [], core: null,
+    getTutorialText() {
+      if (chambers[2].pressure > 82) return 'West Autoclave is surging! Lower Primary Regulator or tap Mid Relief Vent.';
+      return 'Balance West & East pressures via Cross-Balance Valve and East Tidal Bypass.';
+    },
+    getHint() {
+      if (!trays[1].sealed) return 'Seal Magnolia Tray (bottom right) first.';
+      if (regHigh.value > 76) return 'Tap Primary Regulator (top left) until it cycles down to 60 or 74 kPa.';
+      if (chambers[2].pressure > 85) return 'Tap Mid Relief Vent to release excess pressure in West Autoclave.';
+      if (!vBridge.open && !vBypass.open) return 'Open Cross-Balance Valve or East Tidal Bypass to feed East Autoclave.';
+      return 'Keep pressures steady within 52–76 kPa until both trays finish.';
     }
   };
 }

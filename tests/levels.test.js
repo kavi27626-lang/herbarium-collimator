@@ -59,4 +59,26 @@ describe('Playable Levels Simulation', (it) => {
     assert(lvl.spores.totalContamination < 10, `contamination too high: ${lvl.spores.totalContamination}`);
     assertEqual(lvl.sterilization.areAllCompleted(), true, 'Both Level 3 trays should complete');
   });
+
+  it('completes Level 4 by regulating primary boiler, balancing bridge, and sealing Magnolia tray', () => {
+    const lvl = createLevelInstance(4);
+    const regHigh = lvl.regulators[0];
+    const vBridge = lvl.valves.find((v) => v.id === 'v_bridge');
+    const vBypass = lvl.valves.find((v) => v.id === 'v_bypass');
+    const relMid = lvl.valves.find((v) => v.id === 'rel_mid');
+    const t2 = lvl.trays[1];
+
+    t2.onActivate(); // seal Magnolia
+    regHigh.onActivate(); // 60
+    regHigh.onActivate(); // 74
+    relMid.onActivate(); // vent initial surge
+    vBridge.onActivate(); // balance bridge
+    vBypass.onActivate(); // stabilize East tide
+
+    stepLevel(lvl, 12);
+
+    assert(lvl.pressure.criticalFailureChamber === null, 'Level 4 should stay within critical limit');
+    assert(lvl.spores.totalContamination < 10, `contamination too high: ${lvl.spores.totalContamination}`);
+    assertEqual(lvl.sterilization.areAllCompleted(), true, 'Both Level 4 trays should complete');
+  });
 });
