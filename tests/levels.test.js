@@ -81,4 +81,29 @@ describe('Playable Levels Simulation', (it) => {
     assert(lvl.spores.totalContamination < 10, `contamination too high: ${lvl.spores.totalContamination}`);
     assertEqual(lvl.sterilization.areAllCompleted(), true, 'Both Level 4 trays should complete');
   });
+
+  it('completes Level 5 labyrinth with rapid tides, temp barrier, and 3 distinct durations', () => {
+    const lvl = createLevelInstance(5);
+    const regMain = lvl.regulators.find((r) => r.id === 'reg_main');
+    const vSplit = lvl.valves.find((v) => v.id === 'v_split');
+    const vBypass = lvl.valves.find((v) => v.id === 'v_bypass');
+    const bTemp = lvl.barriers[0];
+    const fan1 = lvl.airflows[0];
+
+    lvl.trays[0].onActivate(); // seal t1
+    lvl.trays[2].onActivate(); // seal t3
+    regMain.onActivate(); // 58
+    regMain.onActivate(); // 72
+    vBypass.onActivate(); // bypass ON
+    vSplit.onActivate(); // B
+    vSplit.onActivate(); // BOTH
+    bTemp.onActivate(); // temp shield ON
+    fan1.onActivate(); // PURGE
+
+    stepLevel(lvl, 16);
+
+    assert(lvl.pressure.criticalFailureChamber === null, 'Level 5 should avoid overpressure');
+    assert(lvl.spores.totalContamination < 5, `contamination too high: ${lvl.spores.totalContamination}`);
+    assertEqual(lvl.sterilization.areAllCompleted(), true, 'All 3 Level 5 trays should complete');
+  });
 });

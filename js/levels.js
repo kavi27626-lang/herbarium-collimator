@@ -52,6 +52,16 @@ export const LEVEL_CATALOG = [
     maxContamination: 10,
     targetTime: 75,
     actionLimit: null
+  },
+  {
+    id: 5,
+    name: 'The Spore-Tide Labyrinth',
+    difficulty: 'Hard',
+    theme: 'Advanced Botanical Sterilization Facility',
+    objective: 'Master rapid tides, temp shields, limited vents, and 3 tray cycles (<5% contam).',
+    maxContamination: 5,
+    targetTime: 90,
+    actionLimit: null
   }
 ];
 
@@ -64,7 +74,8 @@ export function createLevelInstance(levelId, particles = null) {
     1: buildLevel1,
     2: buildLevel2,
     3: buildLevel3,
-    4: buildLevel4
+    4: buildLevel4,
+    5: buildLevel5
   };
   const builder = builders[levelId] || buildLevel1;
   return builder(particles);
@@ -331,6 +342,86 @@ function buildLevel4(particles) {
       if (chambers[2].pressure > 85) return 'Tap Mid Relief Vent to release excess pressure in West Autoclave.';
       if (!vBridge.open && !vBypass.open) return 'Open Cross-Balance Valve or East Tidal Bypass to feed East Autoclave.';
       return 'Keep pressures steady within 52–76 kPa until both trays finish.';
+    }
+  };
+}
+
+function buildLevel5(particles) {
+  const meta = getLevelMeta(5);
+  const regMain = createMechanism({ id: 'reg_main', kind: 'regulator', label: 'Labyrinth Regulator', steps: [58, 72, 90], value: 90, x: 205, y: 130 });
+  const regWest = createMechanism({ id: 'reg_west', kind: 'regulator', label: 'West Governor', steps: [45, 62, 78], value: 62, x: 75, y: 400 });
+  const vSplit = createMechanism({ id: 'v_split', kind: 'directional', label: 'Hub Splitter', modes: ['A', 'B', 'BOTH'], mode: 'A', x: 320, y: 310 });
+  const vEastIso = createMechanism({ id: 'v_east', kind: 'isolation', label: 'East Flood Gate', open: true, x: 485, y: 315 });
+  const vBypass = createMechanism({ id: 'v_bypass', kind: 'bypass', label: 'Hub Tidal Bypass', open: false, x: 395, y: 215 });
+  const relHub = createMechanism({ id: 'rel_hub', kind: 'relief', label: 'Limited Hub Vent', chamberId: 'c_hub', ventAmount: 26, charges: 3, x: 430, y: 265 });
+
+  const bTemp = createProtectiveBarrier({
+    id: 'b_temp', label: 'Pulse Spore Shield', x: 165, y: 485, width: 92, height: 14,
+    angle: Math.PI / 2, active: false, temporary: true, duration: 10, cooldown: 4
+  });
+  const fan1 = createAirflowRegulator({
+    id: 'fan1', label: 'South Purge Fan', x: 320, y: 585, modes: ['OFF', 'PURGE', 'UP', 'LEFT'],
+    mode: 'OFF', radius: 195, strength: 120
+  });
+
+  const chambers = [
+    { id: 'src', role: 'source', label: 'Labyrinth Core', x: 320, y: 130, basePressure: 90, regulatorId: 'reg_main' },
+    { id: 'c_hub', role: 'control', label: 'Central Hub', x: 320, y: 245, initialPressure: 55, minSafe: 45, maxSafe: 84, criticalLimit: 96, criticalTolerance: 4.5 },
+    { id: 'c_west', role: 'sterilization', label: 'West Vault', x: 145, y: 400, initialPressure: 25, minSafe: 48, maxSafe: 72, criticalLimit: 88, criticalTolerance: 4.5, regulatorId: 'reg_west' },
+    { id: 'c_mid', role: 'sterilization', label: 'Center Vault', x: 320, y: 430, initialPressure: 25, minSafe: 54, maxSafe: 80, criticalLimit: 94, criticalTolerance: 4.5 },
+    { id: 'c_east', role: 'sterilization', label: 'East Vault', x: 495, y: 400, initialPressure: 25, minSafe: 56, maxSafe: 84, criticalLimit: 96, criticalTolerance: 4.5 }
+  ];
+
+  const pipes = [
+    { id: 'p0', from: 'src', to: 'c_hub', bypassValveId: 'v_bypass', tidalMode: 'ebb-favored', conductance: 0.78 },
+    { id: 'p1', from: 'c_hub', to: 'c_west', valveId: 'v_split', requiredMode: 'A', tidalMode: 'neutral', conductance: 0.42 },
+    { id: 'p2', from: 'c_hub', to: 'c_mid', valveId: 'v_split', requiredMode: 'B', tidalMode: 'neutral', conductance: 0.68 },
+    { id: 'p3', from: 'c_hub', to: 'c_east', valveId: 'v_east', tidalMode: 'flood-favored', conductance: 0.72 }
+  ];
+
+  const trays = [
+    createTray({
+      id: 't1', label: 'Banyan Tray', specimen: 'Strangler Fig', chamberId: 'c_west',
+      x: 145, y: 525, sealed: false, minPressure: 48, maxPressure: 72, requiredDuration: 5.0, maxContamination: 5
+    }),
+    createTray({
+      id: 't2', label: 'Pitcher Tray', specimen: 'Nepenthes', chamberId: 'c_mid',
+      x: 320, y: 530, sealed: true, minPressure: 54, maxPressure: 80, requiredDuration: 6.5, maxContamination: 5
+    }),
+    createTray({
+      id: 't3', label: 'Iris Tray', specimen: 'Tidal Iris', chamberId: 'c_east',
+      x: 495, y: 525, sealed: false, minPressure: 56, maxPressure: 84, requiredDuration: 7.5, maxContamination: 5
+    })
+  ];
+
+  const valves = [regMain, regWest, vSplit, vEastIso, vBypass, relHub];
+  const network = new AutoclaveNetwork({ chambers, valves, pipes });
+  const pressure = new PressureSystem(network, particles);
+  const tides = new TidalController({ ebbDuration: 7, floodDuration: 7, initialState: TIDE_STATES.EBB, surgeStrength: 10 });
+  const airflow = new AirflowController({ windX: 30, windY: -4, tideWindFactor: 0.7, regulators: [fan1], barriers: [bTemp] });
+  const spores = new SporeManager({
+    emitters: [
+      { id: 'e1', x: 55, y: 515, rate: 1.4, spread: 16 },
+      { id: 'e2', x: 580, y: 515, rate: 1.4, spread: 16 }
+    ],
+    maxContamination: 5
+  }, airflow);
+  const sterilization = new SterilizationManager(trays, network, particles);
+
+  return {
+    meta, network, pressure, tides, airflow, spores, sterilization,
+    valves, regulators: [regMain, regWest], trays, barriers: [bTemp], airflows: [fan1], core: null,
+    getTutorialText() {
+      if (!trays[0].sealed || !trays[2].sealed) return 'Seal Banyan & Iris trays immediately! Contamination threshold is strict (<5%).';
+      return 'Use Hub Splitter (BOTH), Hub Tidal Bypass, and Pulse Shield to clear all 3 vaults.';
+    },
+    getHint() {
+      if (!trays[0].sealed || !trays[2].sealed) return 'Tap Banyan (left) and Iris (right) trays to seal them right away.';
+      if (regMain.value > 76) return 'Cycle Labyrinth Regulator (top) down to 72 kPa to prevent hub spikes.';
+      if (!vBypass.open) return 'Engage Hub Tidal Bypass so the central feed ignores rapid tidal drops.';
+      if (vSplit.mode !== 'BOTH') return 'Set Hub Splitter to BOTH so West and Center vaults pressurize together.';
+      if (fan1.mode === 'OFF') return 'Set South Purge Fan to PURGE and deploy Pulse Spore Shield.';
+      return 'Hold steady at 72 kPa; use Limited Hub Vent only if Central Hub hits warning.';
     }
   };
 }
