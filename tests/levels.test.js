@@ -106,4 +106,32 @@ describe('Playable Levels Simulation', (it) => {
     assert(lvl.spores.totalContamination < 5, `contamination too high: ${lvl.spores.totalContamination}`);
     assertEqual(lvl.sterilization.areAllCompleted(), true, 'All 3 Level 5 trays should complete');
   });
+
+  it('completes Level 6 Eternal Conservatory including Botanical Collimator Core calibration', () => {
+    const lvl = createLevelInstance(6);
+    const regMaster = lvl.regulators.find((r) => r.id === 'reg_master');
+    const vBypass = lvl.valves.find((v) => v.id === 'v_bypass');
+    const vSplit = lvl.valves.find((v) => v.id === 'v_split');
+    const b1 = lvl.barriers[0];
+    const fan1 = lvl.airflows[0];
+
+    lvl.trays[0].onActivate(); // seal t1
+    lvl.trays[2].onActivate(); // seal t3
+    regMaster.onActivate(); // 62
+    regMaster.onActivate(); // 74
+    vBypass.onActivate(); // bypass ON
+    vSplit.onActivate(); // B
+    vSplit.onActivate(); // BOTH
+    b1.onActivate(); // shield ON
+    fan1.onActivate(); // PURGE
+
+    stepLevel(lvl, 3);
+    assertEqual(lvl.core.onActivate(lvl), true, 'Core should engage calibration at 60–84 kPa');
+    stepLevel(lvl, 12);
+
+    assert(lvl.pressure.criticalFailureChamber === null, 'Level 6 should avoid overpressure');
+    assert(lvl.spores.totalContamination < 3, `contamination too high: ${lvl.spores.totalContamination}`);
+    assertEqual(lvl.core.calibrated, true, 'Botanical Collimator Core must calibrate');
+    assertEqual(lvl.sterilization.areAllCompleted(), true, 'All 3 Level 6 trays should complete');
+  });
 });

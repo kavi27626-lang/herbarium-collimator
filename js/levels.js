@@ -3,7 +3,7 @@
  * tidal timings, spore hazards, and puzzle mechanics.
  */
 
-import { TIDE_STATES } from './constants.js';
+import { PALETTE, TIDE_STATES } from './constants.js';
 import { createMechanism } from './valves.js';
 import { AutoclaveNetwork } from './autoclave.js';
 import { PressureSystem } from './pressure.js';
@@ -62,6 +62,16 @@ export const LEVEL_CATALOG = [
     maxContamination: 5,
     targetTime: 90,
     actionLimit: null
+  },
+  {
+    id: 6,
+    name: 'The Eternal Conservatory',
+    difficulty: 'Expert',
+    theme: 'Ancient Botanical Master Facility',
+    objective: 'Calibrate the Botanical Collimator Core & sterilize all 3 trays (<3% contam, ≤18 actions).',
+    maxContamination: 3,
+    targetTime: 105,
+    actionLimit: 18
   }
 ];
 
@@ -75,7 +85,8 @@ export function createLevelInstance(levelId, particles = null) {
     2: buildLevel2,
     3: buildLevel3,
     4: buildLevel4,
-    5: buildLevel5
+    5: buildLevel5,
+    6: buildLevel6
   };
   const builder = builders[levelId] || buildLevel1;
   return builder(particles);
@@ -422,6 +433,181 @@ function buildLevel5(particles) {
       if (vSplit.mode !== 'BOTH') return 'Set Hub Splitter to BOTH so West and Center vaults pressurize together.';
       if (fan1.mode === 'OFF') return 'Set South Purge Fan to PURGE and deploy Pulse Spore Shield.';
       return 'Hold steady at 72 kPa; use Limited Hub Vent only if Central Hub hits warning.';
+    }
+  };
+}
+
+function createCollimatorCore(config) {
+  return {
+    id: 'collimator_core',
+    kind: 'core',
+    label: 'Botanical Collimator Core',
+    chamberId: config.chamberId,
+    x: config.x,
+    y: config.y,
+    hitRadius: 38,
+    interactive: true,
+    calibrated: false,
+    calibrating: false,
+    calibrationProgress: 0,
+    requiredTime: 3.0,
+    minPressure: 60,
+    maxPressure: 84,
+    feedbackMsg: '',
+    getStatusText() {
+      if (this.calibrated) return 'CORE CALIBRATED • Harmonic Lock Active';
+      if (this.calibrating) return `Calibrating Core (${Math.round((this.calibrationProgress / this.requiredTime) * 100)}%)`;
+      return `Tap to Engage Calibration (Requires ${this.minPressure}–${this.maxPressure} kPa)`;
+    },
+    onActivate(lvl) {
+      if (this.calibrated) return false;
+      const ch = lvl?.network?.chambers.get(this.chamberId);
+      if (ch && (ch.pressure < this.minPressure || ch.pressure > this.maxPressure)) {
+        this.feedbackMsg = `Core needs ${this.minPressure}–${this.maxPressure} kPa first`;
+        return false;
+      }
+      this.calibrating = true;
+      return true;
+    },
+    update(dt, network) {
+      if (this.calibrated || !this.calibrating) return;
+      const ch = network.chambers.get(this.chamberId);
+      if (!ch) return;
+      if (ch.pressure >= this.minPressure && ch.pressure <= this.maxPressure) {
+        this.calibrationProgress = Math.min(this.requiredTime, this.calibrationProgress + dt);
+        if (this.calibrationProgress >= this.requiredTime) {
+          this.calibrated = true;
+          this.calibrating = false;
+        }
+      }
+    },
+    render(ctx, isSelected, timeSec) {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+
+      if (isSelected) {
+        ctx.strokeStyle = PALETTE.glassCyan;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const pct = this.calibrationProgress / this.requiredTime;
+      const ringColor = this.calibrated ? PALETTE.sterilizedGreen : this.calibrating ? PALETTE.glassCyan : PALETTE.brass;
+
+      // Rotating prism rings
+      ctx.save();
+      ctx.rotate(timeSec * (this.calibrated ? 1.8 : 0.6));
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 24, 13, 0.35, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 24, 13, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Core crystal
+      ctx.fillStyle = this.calibrated ? PALETTE.sterilizedGreen : PALETTE.brassLight;
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.lineTo(10, 0);
+      ctx.lineTo(0, 12);
+      ctx.lineTo(-10, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Calibration arc
+      if (pct > 0 && !this.calibrated) {
+        ctx.strokeStyle = PALETTE.sterilizedGreen;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 29, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = PALETTE.warmCream;
+      ctx.font = '700 9px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(this.calibrated ? 'CORE LOCKED' : (this.calibrating ? `CORE ${Math.round(pct * 100)}%` : 'TAP CORE'), 0, 38);
+      ctx.restore();
+    }
+  };
+}
+
+function buildLevel6(particles) {
+  const meta = getLevelMeta(6);
+  const regMaster = createMechanism({ id: 'reg_master', kind: 'regulator', label: 'Master Regulator', steps: [62, 74, 88], value: 88, x: 205, y: 118 });
+  const regWest = createMechanism({ id: 'reg_west', kind: 'regulator', label: 'West Governor', steps: [48, 60, 74], value: 60, x: 75, y: 390 });
+  const vBypass = createMechanism({ id: 'v_bypass', kind: 'bypass', label: 'Core Tidal Bypass', open: false, x: 405, y: 185 });
+  const vSplit = createMechanism({ id: 'v_split', kind: 'directional', label: 'Conservatory Manifold', modes: ['A', 'B', 'BOTH'], mode: 'A', x: 320, y: 318 });
+  const vEastIso = createMechanism({ id: 'v_east', kind: 'isolation', label: 'East Sanctum Valve', open: true, x: 485, y: 300 });
+  const relCore = createMechanism({ id: 'rel_core', kind: 'relief', label: 'Core Safety Vent', chamberId: 'c_core', ventAmount: 26, charges: 3, x: 425, y: 245 });
+
+  const b1 = createProtectiveBarrier({ id: 'b1', label: 'West Sanctum Shield', x: 115, y: 505, width: 88, height: 14, angle: Math.PI / 2, active: false });
+  const fan1 = createAirflowRegulator({ id: 'fan1', label: 'Master Purge Fan', x: 320, y: 605, modes: ['OFF', 'PURGE', 'UP'], mode: 'OFF', radius: 220, strength: 130 });
+
+  const chambers = [
+    { id: 'src', role: 'source', label: 'Eternal Boiler', x: 320, y: 118, basePressure: 88, regulatorId: 'reg_master' },
+    { id: 'c_core', role: 'control', label: 'Core Chamber', x: 320, y: 238, initialPressure: 52, minSafe: 56, maxSafe: 84, criticalLimit: 96, criticalTolerance: 4.5 },
+    { id: 'c_west', role: 'sterilization', label: 'West Sanctum', x: 150, y: 390, initialPressure: 22, minSafe: 50, maxSafe: 70, criticalLimit: 88, criticalTolerance: 4.5, regulatorId: 'reg_west' },
+    { id: 'c_mid', role: 'sterilization', label: 'Prism Vault', x: 320, y: 425, initialPressure: 22, minSafe: 58, maxSafe: 80, criticalLimit: 94, criticalTolerance: 4.5 },
+    { id: 'c_east', role: 'sterilization', label: 'East Sanctum', x: 490, y: 390, initialPressure: 22, minSafe: 60, maxSafe: 86, criticalLimit: 96, criticalTolerance: 4.5 }
+  ];
+
+  const pipes = [
+    { id: 'p0', from: 'src', to: 'c_core', bypassValveId: 'v_bypass', tidalMode: 'ebb-favored', conductance: 0.78 },
+    { id: 'p1', from: 'c_core', to: 'c_west', valveId: 'v_split', requiredMode: 'A', tidalMode: 'neutral', conductance: 0.34 },
+    { id: 'p2', from: 'c_core', to: 'c_mid', valveId: 'v_split', requiredMode: 'B', tidalMode: 'neutral', conductance: 0.7 },
+    { id: 'p3', from: 'c_core', to: 'c_east', valveId: 'v_east', tidalMode: 'flood-favored', conductance: 0.74 }
+  ];
+
+  const trays = [
+    createTray({
+      id: 't1', label: 'Fern Relic', specimen: 'Ancient Tree Fern', chamberId: 'c_west',
+      x: 150, y: 525, sealed: false, minPressure: 50, maxPressure: 70, requiredDuration: 5.5, maxContamination: 3
+    }),
+    createTray({
+      id: 't2', label: 'Lotus Relic', specimen: 'Eternal Lotus', chamberId: 'c_mid',
+      x: 320, y: 525, sealed: true, minPressure: 58, maxPressure: 80, requiredDuration: 6.5, maxContamination: 3
+    }),
+    createTray({
+      id: 't3', label: 'Orchid Relic', specimen: 'Starlight Orchid', chamberId: 'c_east',
+      x: 490, y: 525, sealed: false, minPressure: 60, maxPressure: 86, requiredDuration: 7.5, maxContamination: 3
+    })
+  ];
+
+  const core = createCollimatorCore({ chamberId: 'c_core', x: 235, y: 238 });
+  const valves = [regMaster, regWest, vBypass, vSplit, vEastIso, relCore];
+  const network = new AutoclaveNetwork({ chambers, valves, pipes });
+  const pressure = new PressureSystem(network, particles);
+  const tides = new TidalController({ ebbDuration: 8, floodDuration: 8, initialState: TIDE_STATES.EBB, surgeStrength: 10 });
+  const airflow = new AirflowController({ windX: 28, windY: -4, tideWindFactor: 0.65, regulators: [fan1], barriers: [b1] });
+  const spores = new SporeManager({
+    emitters: [
+      { id: 'e1', x: 55, y: 515, rate: 1.45, spread: 15 },
+      { id: 'e2', x: 580, y: 515, rate: 1.45, spread: 15 }
+    ],
+    maxContamination: 3
+  }, airflow);
+  const sterilization = new SterilizationManager(trays, network, particles);
+
+  return {
+    meta, network, pressure, tides, airflow, spores, sterilization,
+    valves, regulators: [regMaster, regWest], trays, barriers: [b1], airflows: [fan1], core,
+    getTutorialText() {
+      if (!trays[0].sealed || !trays[2].sealed) return 'Seal Fern & Orchid relics immediately (<3% contam)!';
+      if (!core.calibrated && !core.calibrating) return 'Stabilize Core Chamber (60–84 kPa) and tap the Botanical Collimator Core!';
+      return 'Maintain Core calibration and sterilize all three relic trays within 18 actions.';
+    },
+    getHint() {
+      if (!trays[0].sealed || !trays[2].sealed) return 'Tap Fern Relic (left) and Orchid Relic (right) to seal them.';
+      if (regMaster.value > 78) return 'Lower Master Regulator (top) to 74 kPa.';
+      if (!vBypass.open) return 'Engage Core Tidal Bypass so the Core Chamber holds steady pressure.';
+      if (!core.calibrated && !core.calibrating) return 'Tap the Botanical Collimator Core (left of Core Chamber) to begin calibration.';
+      if (vSplit.mode !== 'BOTH') return 'Switch Conservatory Manifold to BOTH.';
+      if (fan1.mode === 'OFF') return 'Set Master Purge Fan to PURGE and deploy West Sanctum Shield.';
+      return 'Hold steady while the Core locks and all three relic trays finish sterilizing.';
     }
   };
 }
