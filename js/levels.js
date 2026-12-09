@@ -32,6 +32,16 @@ export const LEVEL_CATALOG = [
     maxContamination: 15,
     targetTime: 50,
     actionLimit: null
+  },
+  {
+    id: 3,
+    name: 'The Spore Garden',
+    difficulty: 'Medium',
+    theme: 'Overgrown Botanical Research Chamber',
+    objective: 'Shield trays from spore vents, tune airflow, and sterilize both bands (<10% contam).',
+    maxContamination: 10,
+    targetTime: 65,
+    actionLimit: null
   }
 ];
 
@@ -42,7 +52,8 @@ export function getLevelMeta(id) {
 export function createLevelInstance(levelId, particles = null) {
   const builders = {
     1: buildLevel1,
-    2: buildLevel2
+    2: buildLevel2,
+    3: buildLevel3
   };
   const builder = builders[levelId] || buildLevel1;
   return builder(particles);
@@ -185,6 +196,68 @@ function buildLevel2(particles) {
       if (!trays[0].completed && vSplit.mode === 'B') return 'Switch Tidal Splitter to A or BOTH to feed West Autoclave.';
       if (!trays[1].completed && vSplit.mode === 'A') return 'Switch Tidal Splitter to B or BOTH, and engage Tidal Bypass if still in EBB.';
       return 'Keep Regulator at 68 kPa until both trays reach 100%.';
+    }
+  };
+}
+
+function buildLevel3(particles) {
+  const meta = getLevelMeta(3);
+  const vLeft = createMechanism({ id: 'v_left', kind: 'isolation', label: 'Alpha Valve', open: true, x: 225, y: 260 });
+  const vRight = createMechanism({ id: 'v_right', kind: 'isolation', label: 'Beta Valve', open: true, x: 415, y: 260 });
+  const regMain = createMechanism({ id: 'reg_main', kind: 'regulator', label: 'Manifold Regulator', steps: [55, 76, 92], value: 76, x: 320, y: 125 });
+  const regAlpha = createMechanism({ id: 'reg_alpha', kind: 'regulator', label: 'Alpha Governor', steps: [40, 56, 75], value: 56, x: 110, y: 365 });
+
+  const b1 = createProtectiveBarrier({ id: 'b1', label: 'West Glass Shield', x: 115, y: 505, width: 88, height: 14, angle: Math.PI / 2, active: false });
+  const fan1 = createAirflowRegulator({ id: 'fan1', label: 'Conservatory Louvre', x: 320, y: 505, modes: ['OFF', 'UP', 'LEFT', 'RIGHT'], mode: 'OFF', radius: 190, strength: 115 });
+
+  const chambers = [
+    { id: 'src', role: 'source', label: 'Garden Boiler', x: 320, y: 205, basePressure: 76, regulatorId: 'reg_main' },
+    { id: 'c_alpha', role: 'sterilization', label: 'Alpha Chamber', x: 185, y: 365, initialPressure: 20, minSafe: 45, maxSafe: 68, criticalLimit: 88, criticalTolerance: 4.5, regulatorId: 'reg_alpha' },
+    { id: 'c_beta', role: 'sterilization', label: 'Beta Chamber', x: 455, y: 365, initialPressure: 20, minSafe: 65, maxSafe: 88, criticalLimit: 102, criticalTolerance: 4.5 }
+  ];
+
+  const pipes = [
+    { id: 'p1', from: 'src', to: 'c_alpha', valveId: 'v_left', tidalMode: 'neutral', conductance: 0.26 },
+    { id: 'p2', from: 'src', to: 'c_beta', valveId: 'v_right', tidalMode: 'ebb-favored', conductance: 0.76 }
+  ];
+
+  const trays = [
+    createTray({
+      id: 't1', label: 'Lotus Tray', specimen: 'Blue Lotus', chamberId: 'c_alpha',
+      x: 185, y: 505, sealed: false, minPressure: 45, maxPressure: 68, requiredDuration: 5.5, maxContamination: 10
+    }),
+    createTray({
+      id: 't2', label: 'Sundew Tray', specimen: 'Royal Sundew', chamberId: 'c_beta',
+      x: 455, y: 505, sealed: false, minPressure: 65, maxPressure: 88, requiredDuration: 5.5, maxContamination: 10
+    })
+  ];
+
+  const valves = [vLeft, vRight, regMain, regAlpha];
+  const network = new AutoclaveNetwork({ chambers, valves, pipes });
+  const pressure = new PressureSystem(network, particles);
+  const tides = new TidalController({ ebbDuration: 12, floodDuration: 10, initialState: TIDE_STATES.EBB, surgeStrength: 7 });
+  const airflow = new AirflowController({ windX: 28, windY: 0, tideWindFactor: 0.65, regulators: [fan1], barriers: [b1] });
+  const spores = new SporeManager({
+    emitters: [
+      { id: 'e1', x: 55, y: 505, rate: 1.35, spread: 18 },
+      { id: 'e2', x: 575, y: 505, rate: 1.15, spread: 18 }
+    ],
+    maxContamination: 10
+  }, airflow);
+  const sterilization = new SterilizationManager(trays, network, particles);
+
+  return {
+    meta, network, pressure, tides, airflow, spores, sterilization,
+    valves, regulators: [regMain, regAlpha], trays, barriers: [b1], airflows: [fan1], core: null,
+    getTutorialText() {
+      if (!trays[0].sealed || !trays[1].sealed) return 'Seal both exposed trays and deploy the West Glass Shield / Airflow Louvre!';
+      return 'Maintain Alpha (45–68 kPa) and Beta (65–88 kPa) while deflecting spore clouds.';
+    },
+    getHint() {
+      if (!trays[0].sealed || !trays[1].sealed) return 'Tap both Lotus and Sundew trays immediately to seal them.';
+      if (!b1.active) return 'Deploy the West Glass Shield (b1) to block spores from the left vent.';
+      if (fan1.mode === 'OFF') return 'Set Conservatory Louvre (center bottom) to UP to disperse drifting spores.';
+      return 'Keep Manifold Regulator at 76 kPa and Alpha Governor at 56 kPa.';
     }
   };
 }

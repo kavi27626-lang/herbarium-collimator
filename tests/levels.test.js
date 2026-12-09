@@ -40,10 +40,23 @@ describe('Playable Levels Simulation', (it) => {
     vSplit.onActivate(); // B
     vSplit.onActivate(); // BOTH
 
-    stepLevel(lvl, 12);
+    stepLevel(lvl, 13);
 
     assert(lvl.pressure.criticalFailureChamber === null, 'Level 2 should stay safe');
     assert(lvl.spores.totalContamination < 15, `contamination too high: ${lvl.spores.totalContamination}`);
     assertEqual(lvl.sterilization.areAllCompleted(), true, 'Both Level 2 trays should complete');
+  });
+
+  it('completes Level 3 by sealing trays, deploying shield & airflow, and sterilizing dual bands', () => {
+    const lvl = createLevelInstance(3);
+    for (const t of lvl.trays) t.onActivate();
+    lvl.barriers[0].onActivate();
+    lvl.airflows[0].onActivate(); // UP
+
+    stepLevel(lvl, 13);
+
+    assert(lvl.pressure.criticalFailureChamber === null, 'Level 3 should avoid critical pressure');
+    assert(lvl.spores.totalContamination < 10, `contamination too high: ${lvl.spores.totalContamination}`);
+    assertEqual(lvl.sterilization.areAllCompleted(), true, 'Both Level 3 trays should complete');
   });
 });
