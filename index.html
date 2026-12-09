@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#102D27" />
+  <meta name="description" content="Botanical Collimator — A 2D puzzle adventure inside an ancient glass conservatory of pressed-flora autoclaves, tidal currents, and spore-drift containment." />
+  <title>BOTANICAL COLLIMATOR</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app-root" class="app-root">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+      <div class="loading-crest">
+        <div class="crest-ring"></div>
+        <div class="crest-leaf"></div>
+      </div>
+      <h1 class="loading-title">BOTANICAL COLLIMATOR</h1>
+      <p class="loading-subtitle">Initializing Glass Conservatory Autoclaves…</p>
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill" class="loading-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Primary Game Canvas -->
+    <canvas id="game-canvas" class="game-canvas" aria-label="Botanical Collimator Game Board"></canvas>
+
+    <!-- UI Overlay Root (Menus, HUD, Modals mounted by ui.js) -->
+    <div id="ui-overlay" class="ui-overlay"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
