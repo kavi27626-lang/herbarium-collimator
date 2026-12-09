@@ -43,7 +43,51 @@ export class Game {
     this.state.paused = false;
     this.state.elapsed = 0;
     this.state.actionsUsed = 0;
+    this.state.selectedId = null;
     this.setScreen(SCREEN_STATES.PLAYING);
+  }
+
+  getInteractiveItems() {
+    if (!this.state.levelData) return [];
+    const items = [];
+    const { valves = [], trays = [], regulators = [], barriers = [], airflows = [], core = null } = this.state.levelData;
+    for (const v of valves) items.push(v);
+    for (const r of regulators) items.push(r);
+    for (const t of trays) items.push(t);
+    for (const b of barriers) items.push(b);
+    for (const a of airflows) items.push(a);
+    if (core) items.push(core);
+    return items;
+  }
+
+  selectById(id) {
+    this.state.selectedId = id;
+  }
+
+  cycleSelection(dir = 1) {
+    const items = this.getInteractiveItems();
+    if (items.length === 0) return;
+    const idx = items.findIndex((i) => i.id === this.state.selectedId);
+    const nextIdx = idx === -1 ? 0 : (idx + dir + items.length) % items.length;
+    this.state.selectedId = items[nextIdx].id;
+  }
+
+  handleCanvasInteraction(hit) {
+    if (this.state.screen !== SCREEN_STATES.PLAYING || this.state.paused) return;
+    if (!hit) {
+      this.state.selectedId = null;
+      return;
+    }
+    this.state.selectedId = hit.id;
+    this.activateMechanism(hit);
+  }
+
+  activateMechanism(item) {
+    if (!item) return;
+    if (typeof item.onActivate === 'function') {
+      item.onActivate();
+      this.state.actionsUsed++;
+    }
   }
 
   togglePause() {

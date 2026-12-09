@@ -5,6 +5,7 @@
 import { GAME_TITLE, SCREEN_STATES } from './constants.js';
 import { Engine } from './engine.js';
 import { Game } from './game.js';
+import { InputManager } from './input.js';
 import { UIManager } from './ui.js';
 
 const PREVIEW_CHAMBERS = [
@@ -44,6 +45,27 @@ function bootstrap() {
   });
 
   game = new Game({ engine, ui });
+  new InputManager(canvas, engine, {
+    getInteractives: () => game.getInteractiveItems(),
+    onInteract: (hit) => game.handleCanvasInteraction(hit),
+    onTogglePause: () => game.togglePause(),
+    onEscape: () => {
+      if (game.state.screen === SCREEN_STATES.PLAYING || game.state.screen === SCREEN_STATES.PAUSED) {
+        game.togglePause();
+      }
+    },
+    onRestart: () => {
+      if (game.state.screen === SCREEN_STATES.PLAYING) {
+        game.startDemoPreview(game.state.currentLevelId);
+      }
+    },
+    onHint: () => ui.showToast('Hint system coming online with chamber levels.'),
+    onCycleSelection: (dir) => game.cycleSelection(dir),
+    onActivateSelected: () => {
+      const item = game.getInteractiveItems().find((i) => i.id === game.state.selectedId);
+      if (item) game.activateMechanism(item);
+    }
+  });
   engine.start();
 
   if (loadingBar) {
