@@ -23,6 +23,10 @@ class GameEngine {
     this.resize();
     window.addEventListener("resize", () => this.resize());
     window.addEventListener("orientationchange", () => setTimeout(() => this.resize(), 120));
+    if (typeof ResizeObserver !== "undefined" && this.canvas.parentElement) {
+      this.ro = new ResizeObserver(() => this.resize());
+      this.ro.observe(this.canvas.parentElement);
+    }
   }
 
   resize() {
