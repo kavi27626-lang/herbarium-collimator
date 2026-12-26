@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d261c" />
+  <meta name="description" content="Herbarium Collimator – The Magical Ray Adventure. Connect glowing flower crystals and restore the magical botanical conservatory." />
+  <title>Herbarium Collimator – The Magical Ray Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD (visible during gameplay / tutorial) -->
+    <header id="hud" class="hud hidden" aria-label="Game status bar">
+      <div class="hud-left">
+        <button id="btn-home" class="icon-btn" title="Home" aria-label="Home">🏠</button>
+        <div class="hud-badge">
+          <span class="hud-label">Level</span>
+          <span id="hud-level" class="hud-value">1 / 7</span>
+        </div>
+        <div class="hud-badge hud-title-badge">
+          <span id="hud-level-name" class="hud-value-sm">First Light</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="progress-wrap" aria-label="Level progress">
+          <div id="hud-progress-bar" class="progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-badge">
+          <span class="hud-label">Score</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">Moves</span>
+          <span id="hud-moves" class="hud-value">0</span>
+        </div>
+        <button id="btn-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-restart" class="icon-btn" title="Restart Level (R)" aria-label="Restart Level">↻</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (Esc)" aria-label="Pause">⏸</button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main id="stage" class="stage">
+      <canvas id="game-canvas" width="960" height="540" aria-label="Herbarium Collimator game board"></canvas>
+
+      <!-- Warning / hint banner inside stage -->
+      <div id="status-toast" class="status-toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Interactive Tutorial Banner -->
+      <aside id="tutorial-panel" class="tutorial-panel hidden" aria-live="polite">
+        <div class="tutorial-step-pill" id="tutorial-step-label">Step 1 / 6</div>
+        <p id="tutorial-text" class="tutorial-text"></p>
+        <div class="tutorial-actions">
+          <button id="btn-tutorial-skip" class="btn btn-ghost btn-sm">Skip</button>
+          <button id="btn-tutorial-next" class="btn btn-gold btn-sm">Next →</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Mobile / Touch Control Bar -->
+    <footer id="touch-controls" class="touch-controls hidden" aria-label="Crystal controls">
+      <button id="btn-prev-node" class="touch-btn" aria-label="Previous crystal">◀ Prev</button>
+      <button id="btn-rotate-left" class="touch-btn touch-btn-primary" aria-label="Rotate left">↺ Rotate</button>
+      <button id="btn-rotate-right" class="touch-btn touch-btn-primary" aria-label="Rotate right">↻ Rotate</button>
+      <button id="btn-rail-move" class="touch-btn" aria-label="Move along rail">⇄ Slide</button>
+      <button id="btn-next-node" class="touch-btn" aria-label="Next crystal">Next ▶</button>
+    </footer>
+
+    <!-- Welcome Overlay -->
+    <section id="screen-welcome" class="overlay screen-welcome">
+      <div class="panel panel-welcome">
+        <div class="crest" aria-hidden="true">✦ ✿ ✦</div>
+        <h1 class="game-title">Herbarium<br /><span>Collimator</span></h1>
+        <p class="game-subtitle">The Magical Ray Adventure</p>
+        <p class="story-blurb">
+          Ancient conservatory flowers have lost their radiant light. Connect glowing crystal nodes and guide magical rays into the target apertures to restore the enchanted garden.
+        </p>
+        <div class="menu-buttons">
+          <button id="btn-start" class="btn btn-gold btn-lg">Start Game</button>
+          <button id="btn-levels" class="btn btn-emerald">Level Select</button>
+          <button id="btn-demo" class="btn btn-emerald">Demo / Tutorial</button>
+          <button id="btn-how" class="btn btn-ghost">How to Play</button>
+        </div>
+        <div class="welcome-footer">
+          <span id="welcome-progress">Progress: 0 / 7 Levels Restored</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Select Overlay -->
+    <section id="screen-levels" class="overlay hidden">
+      <div class="panel panel-wide">
+        <div class="panel-header">
+          <h2>Conservatory Levels</h2>
+          <button id="btn-levels-back" class="icon-btn" aria-label="Back to welcome">✕</button>
+        </div>
+        <div id="level-grid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <!-- How to Play Overlay -->
+    <section id="screen-how" class="overlay hidden">
+      <div class="panel panel-wide">
+        <div class="panel-header">
+          <h2>How to Play</h2>
+          <button id="btn-how-back" class="icon-btn" aria-label="Close How to Play">✕</button>
+        </div>
+        <div class="how-grid">
+          <div class="how-card">
+            <h3>✿ Goal</h3>
+            <p>Rotate and slide magical flower crystals so every light ray reaches a glowing target aperture.</p>
+          </div>
+          <div class="how-card">
+            <h3>💻 Laptop Controls</h3>
+            <p><strong>Click</strong> to select a crystal.<br /><strong>Space / Enter</strong> to rotate.<br /><strong>Arrows / WASD</strong> to select or slide.<br /><strong>Esc</strong> to pause, <strong>R</strong> to restart.</p>
+          </div>
+          <div class="how-card">
+            <h3>📱 Mobile Controls</h3>
+            <p><strong>Tap</strong> any crystal to select it, then use the large <strong>Rotate</strong> and <strong>Slide</strong> buttons below the board.</p>
+          </div>
+          <div class="how-card">
+            <h3>⚠ Watch Out</h3>
+            <p>Avoid drifting <strong>spores</strong> that block rays. On <strong>crystal rails</strong>, never let two identical colored charges share the same rail.</p>
+          </div>
+        </div>
+        <div class="menu-buttons-inline">
+          <button id="btn-how-demo" class="btn btn-gold">Play Interactive Demo</button>
+          <button id="btn-how-close" class="btn btn-emerald">Got It</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="screen-pause" class="overlay hidden">
+      <div class="panel panel-compact">
+        <h2>Paused</h2>
+        <p class="muted">The conservatory light waits quietly for you.</p>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn btn-gold">Resume</button>
+          <button id="btn-pause-restart" class="btn btn-emerald">Restart Level</button>
+          <button id="btn-pause-levels" class="btn btn-emerald">Level Select</button>
+          <button id="btn-pause-home" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Complete Overlay -->
+    <section id="screen-complete" class="overlay hidden">
+      <div class="panel panel-compact">
+        <div class="crest" aria-hidden="true">✦ ✿ ✦</div>
+        <h2 id="complete-title">Level Completed!</h2>
+        <p id="complete-subtitle" class="muted">The flowers glow warmly once more.</p>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">Score</span>
+            <span id="complete-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Moves</span>
+            <span id="complete-moves" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Stars</span>
+            <span id="complete-stars" class="stat-value">★★★</span>
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="btn btn-gold">Next Level →</button>
+          <button id="btn-complete-replay" class="btn btn-emerald">Replay Level</button>
+          <button id="btn-complete-levels" class="btn btn-ghost">Level Select</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Victory Overlay -->
+    <section id="screen-victory" class="overlay hidden">
+      <div class="panel panel-compact panel-victory">
+        <div class="crest crest-big" aria-hidden="true">✨ 🌸 ✨</div>
+        <h2>Conservatory Restored!</h2>
+        <p class="story-blurb">
+          Every ancient flower blooms in radiant harmony. The magical garden shines across the conservatory thanks to you!
+        </p>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">Total Score</span>
+            <span id="victory-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Levels</span>
+            <span class="stat-value">7 / 7</span>
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-victory-replay" class="btn btn-gold">Play Again</button>
+          <button id="btn-victory-levels" class="btn btn-emerald">Level Select</button>
+          <button id="btn-victory-home" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Scripts (modular ES6-compatible classic scripts for universal file:// & http:// support) -->
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/background.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/raycaster.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/tutorial.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
