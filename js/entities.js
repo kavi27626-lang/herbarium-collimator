@@ -216,6 +216,96 @@ class LightSource {
   }
 }
 
+class TargetAperture {
+  constructor(cfg) {
+    this.id = cfg.id;
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.radius = cfg.radius || 28;
+    this.color = cfg.color || "#6df5c1";
+    this.energized = false;
+  }
+
+  draw(ctx, time) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Energized bloom halo
+    if (this.energized) {
+      const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, this.radius + 24);
+      grad.addColorStop(0, "rgba(255, 255, 230, 0.95)");
+      grad.addColorStop(0.5, "rgba(109, 245, 193, 0.5)");
+      grad.addColorStop(1, "rgba(109, 245, 193, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 24, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Outer aperture ring
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+    ctx.fillStyle = this.energized ? "rgba(56, 178, 128, 0.42)" : "rgba(14, 34, 28, 0.86)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = this.energized ? "#fff1a8" : this.color;
+    ctx.stroke();
+
+    // Inner blossom petals
+    ctx.save();
+    ctx.rotate(this.energized ? time * 1.4 : -time * 0.2);
+    ctx.strokeStyle = this.energized ? "#fff7d1" : "rgba(109, 245, 193, 0.65)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.arc(10, 0, 7, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Core jewel
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fillStyle = this.energized ? "#fffdf0" : "rgba(109, 245, 193, 0.35)";
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+class Obstacle {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = cfg.w;
+    this.h = cfg.h;
+  }
+
+  draw(ctx) {
+    ctx.save();
+    const grad = ctx.createLinearGradient(this.x, this.y, this.x, this.y + this.h);
+    grad.addColorStop(0, "#2b5946");
+    grad.addColorStop(1, "#18362a");
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = "rgba(155, 224, 186, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(this.x, this.y, this.w, this.h, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Decorative moss cap
+    ctx.fillStyle = "rgba(100, 200, 145, 0.28)";
+    ctx.beginPath();
+    ctx.roundRect(this.x + 3, this.y + 3, this.w - 6, Math.min(10, this.h * 0.35), 6);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
 window.CHARGE_COLORS = CHARGE_COLORS;
 window.CrystalNode = CrystalNode;
 window.LightSource = LightSource;
+window.TargetAperture = TargetAperture;
+window.Obstacle = Obstacle;
