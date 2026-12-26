@@ -149,6 +149,38 @@ const LEVELS = [
     ],
     spores: [],
   },
+  {
+    id: 7,
+    name: "Final Magical Garden",
+    subtitle: "Unite every crystal, time the spores, and restore the entire conservatory!",
+    parMoves: 8,
+    sources: [
+      { id: "s1", x: 130, y: 140, angle: 0, color: "#ffe07d" },
+      { id: "s2", x: 130, y: 410, angle: 0, color: "#ff9ed6" },
+    ],
+    rails: [
+      { id: "r1", stops: [{ x: 420, y: 140 }, { x: 420, y: 220 }] },
+    ],
+    crystals: [
+      // Top: c1=45 (RIGHT->DOWN), c2=45 (DOWN->RIGHT)
+      { id: "c1", x: 420, y: 140, angle: 135, charge: "sun", railId: "r1", railIndex: 0 },
+      { id: "c2", x: 420, y: 220, angle: 0, charge: "petal", railId: "r1", railIndex: 1 },
+      // Bottom: c3=135 (RIGHT->UP), c4=135 (UP->RIGHT)
+      { id: "c3", x: 540, y: 410, angle: 45, charge: "dew" },
+      { id: "c4", x: 540, y: 320, angle: 0, charge: "sun" },
+    ],
+    targets: [
+      { id: "t1", x: 810, y: 220, color: "#ffe07d" },
+      { id: "t2", x: 810, y: 320, color: "#ff9ed6" },
+    ],
+    obstacles: [
+      { x: 240, y: 245, w: 90, h: 50 },
+    ],
+    spores: [
+      { x: 675, y: 145, baseX: 675, baseY: 165, ampX: 0, ampY: 85, speed: 0.65, phase: 0, radius: 21 },
+      { x: 675, y: 395, baseX: 675, baseY: 380, ampX: 0, ampY: 85, speed: 0.65, phase: Math.PI, radius: 21 },
+    ],
+  },
 ];
 
 window.LEVELS = LEVELS;
