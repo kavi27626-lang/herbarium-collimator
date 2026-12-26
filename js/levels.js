@@ -47,6 +47,30 @@ const LEVELS = [
     spores: [],
     rails: [],
   },
+  {
+    id: 3,
+    name: "Twin Rays",
+    subtitle: "Guide both golden rays into their matching target apertures.",
+    parMoves: 4,
+    sources: [
+      { id: "s1", x: 140, y: 180, angle: 0, color: "#ffe07d" },
+      { id: "s2", x: 140, y: 360, angle: 0, color: "#80f0d6" },
+    ],
+    crystals: [
+      // Solution: c1 = 135 (RIGHT -> UP), c2 = 45 (RIGHT -> DOWN)
+      { id: "c1", x: 640, y: 180, angle: 90, charge: "sun" },
+      { id: "c2", x: 640, y: 360, angle: 0, charge: "dew" },
+    ],
+    targets: [
+      { id: "t1", x: 640, y: 90, color: "#ffe07d" },
+      { id: "t2", x: 640, y: 450, color: "#80f0d6" },
+    ],
+    obstacles: [
+      { x: 320, y: 252, w: 220, h: 36 },
+    ],
+    spores: [],
+    rails: [],
+  },
 ];
 
 window.LEVELS = LEVELS;
