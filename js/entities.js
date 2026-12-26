@@ -304,8 +304,95 @@ class Obstacle {
   }
 }
 
+class SporeObstacle {
+  constructor(cfg) {
+    this.baseX = cfg.baseX ?? cfg.x;
+    this.baseY = cfg.baseY ?? cfg.y;
+    this.x = this.baseX;
+    this.y = this.baseY;
+    this.ampX = cfg.ampX || 0;
+    this.ampY = cfg.ampY || 0;
+    this.speed = cfg.speed || 0.7;
+    this.phase = cfg.phase || 0;
+    this.radius = cfg.radius || 22;
+  }
+
+  update(time) {
+    this.x = this.baseX + Math.sin(time * this.speed + this.phase) * this.ampX;
+    this.y = this.baseY + Math.cos(time * this.speed + this.phase) * this.ampY;
+  }
+
+  draw(ctx, time) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Outer hazy spore cloud
+    const grad = ctx.createRadialGradient(0, 0, 3, 0, 0, this.radius + 10);
+    grad.addColorStop(0, "rgba(186, 120, 255, 0.85)");
+    grad.addColorStop(0.6, "rgba(128, 72, 198, 0.48)");
+    grad.addColorStop(1, "rgba(128, 72, 198, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius + 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Solid drifting core
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius * 0.72, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(86, 40, 134, 0.92)";
+    ctx.strokeStyle = "#d9a8ff";
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+
+    // Floating tiny spore dots
+    ctx.fillStyle = "#f0d4ff";
+    for (let i = 0; i < 4; i++) {
+      const a = time * 1.1 + (Math.PI / 2) * i;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * (this.radius * 0.95), Math.sin(a) * (this.radius * 0.95), 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
+function drawRails(ctx, rails) {
+  if (!rails || rails.length === 0) return;
+  ctx.save();
+  for (const rail of rails) {
+    if (!rail.stops || rail.stops.length < 2) continue;
+    ctx.strokeStyle = "rgba(246, 211, 122, 0.32)";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(rail.stops[0].x, rail.stops[0].y);
+    for (let i = 1; i < rail.stops.length; i++) {
+      ctx.lineTo(rail.stops[i].x, rail.stops[i].y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 240, 185, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (const stop of rail.stops) {
+      ctx.beginPath();
+      ctx.arc(stop.x, stop.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(246, 211, 122, 0.35)";
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 window.CHARGE_COLORS = CHARGE_COLORS;
 window.CrystalNode = CrystalNode;
 window.LightSource = LightSource;
 window.TargetAperture = TargetAperture;
 window.Obstacle = Obstacle;
+window.SporeObstacle = SporeObstacle;
+window.drawRails = drawRails;
