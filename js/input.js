@@ -86,6 +86,23 @@ class InputHandler {
       }
     });
   }
+
+  bindTouchButtons(elements) {
+    const bind = (el, fn) => {
+      if (!el) return;
+      el.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (this.engine.state !== "playing" && this.engine.state !== "tutorial") return;
+        fn();
+      }, { passive: false });
+    };
+
+    bind(elements.prev, () => this.cb.onCycleNode && this.cb.onCycleNode(-1));
+    bind(elements.next, () => this.cb.onCycleNode && this.cb.onCycleNode(1));
+    bind(elements.rotateLeft, () => this.cb.onRotate && this.cb.onRotate(-1));
+    bind(elements.rotateRight, () => this.cb.onRotate && this.cb.onRotate(1));
+    bind(elements.railMove, () => this.cb.onRailMove && this.cb.onRailMove(1));
+  }
 }
 
 window.InputHandler = InputHandler;
