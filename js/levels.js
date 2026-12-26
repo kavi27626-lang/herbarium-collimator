@@ -95,6 +95,32 @@ const LEVELS = [
     ],
     rails: [],
   },
+  {
+    id: 5,
+    name: "Crystal Rails",
+    subtitle: "Align the charged crystals along the twin rails. Different charges keep the rail calm!",
+    parMoves: 5,
+    sources: [
+      { id: "s1", x: 140, y: 180, angle: 0, color: "#ffe07d" },
+    ],
+    rails: [
+      { id: "r1", stops: [{ x: 380, y: 180 }, { x: 380, y: 360 }] },
+      { id: "r2", stops: [{ x: 620, y: 180 }, { x: 620, y: 360 }] },
+    ],
+    crystals: [
+      // Solution: c1(380,180)=45 (RIGHT->DOWN), c2(380,360)=45 (DOWN->RIGHT), c3(620,360)=135 (RIGHT->UP)
+      { id: "c1", x: 380, y: 180, angle: 135, charge: "sun", railId: "r1", railIndex: 0 },
+      { id: "c2", x: 380, y: 360, angle: 0, charge: "dew", railId: "r1", railIndex: 1 },
+      { id: "c3", x: 620, y: 360, angle: 45, charge: "petal", railId: "r2", railIndex: 1 },
+    ],
+    targets: [
+      { id: "t1", x: 620, y: 160, color: "#ff9ed6" },
+    ],
+    obstacles: [
+      { x: 480, y: 210, w: 46, h: 120 },
+    ],
+    spores: [],
+  },
 ];
 
 window.LEVELS = LEVELS;
