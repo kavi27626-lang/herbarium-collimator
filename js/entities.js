@@ -150,5 +150,72 @@ class CrystalNode {
   }
 }
 
+class LightSource {
+  constructor(cfg) {
+    this.id = cfg.id;
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.angle = cfg.angle ?? 0; // direction in degrees (0 = right, 90 = down)
+    this.color = cfg.color || "#ffe07d";
+    this.radius = cfg.radius || 26;
+  }
+
+  getDirection() {
+    const rad = (this.angle * Math.PI) / 180;
+    return { dx: Math.cos(rad), dy: Math.sin(rad) };
+  }
+
+  draw(ctx, time) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Radiant flower glow
+    const glowR = this.radius + 16 + Math.sin(time * 3) * 3;
+    const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, glowR);
+    grad.addColorStop(0, "rgba(255, 244, 196, 0.95)");
+    grad.addColorStop(0.45, "rgba(255, 212, 102, 0.45)");
+    grad.addColorStop(1, "rgba(255, 212, 102, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Petals
+    ctx.save();
+    ctx.rotate(time * 0.25);
+    ctx.fillStyle = this.color;
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.ellipse(16, 0, 9, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Emitter nozzle
+    ctx.save();
+    ctx.rotate((this.angle * Math.PI) / 180);
+    ctx.fillStyle = "#fff8dc";
+    ctx.beginPath();
+    ctx.moveTo(this.radius + 6, 0);
+    ctx.lineTo(10, -7);
+    ctx.lineTo(10, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Bright core
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#fffdf0";
+    ctx.shadowColor = this.color;
+    ctx.shadowBlur = 14;
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
 window.CHARGE_COLORS = CHARGE_COLORS;
 window.CrystalNode = CrystalNode;
+window.LightSource = LightSource;
