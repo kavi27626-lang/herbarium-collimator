@@ -25,6 +25,31 @@ class CrystalNode {
     this.hit = false;
   }
 
+  rotate(dir = 1) {
+    if (this.locked) return false;
+    this.angle = (this.angle + dir * 45 + 360) % 360;
+    return true;
+  }
+
+  slideOnRail(dir = 1) {
+    if (!this.rail || this.locked || !this.rail.stops || this.rail.stops.length < 2) return false;
+    const nextIdx = (this.railIndex + dir + this.rail.stops.length) % this.rail.stops.length;
+    this.railIndex = nextIdx;
+    this.x = this.rail.stops[nextIdx].x;
+    this.y = this.rail.stops[nextIdx].y;
+    return true;
+  }
+
+  update(dt) {
+    // Shortest-path smooth rotation animation
+    let diff = ((this.angle - this.displayAngle + 540) % 360) - 180;
+    if (Math.abs(diff) < 0.25) {
+      this.displayAngle = this.angle;
+    } else {
+      this.displayAngle += diff * Math.min(1, dt * 14);
+    }
+  }
+
   getNormalRad() {
     return (this.displayAngle * Math.PI) / 180;
   }
@@ -39,6 +64,18 @@ class CrystalNode {
     const palette = CHARGE_COLORS[this.charge] || CHARGE_COLORS.none;
     ctx.save();
     ctx.translate(this.x, this.y);
+
+    // Selection ring highlight
+    if (this.selected) {
+      ctx.save();
+      ctx.strokeStyle = "#fff1b8";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 11, time * 1.6, time * 1.6 + Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Outer flower petal halo
     const haloR = this.radius + 8 + Math.sin(time * 2.5 + this.x) * 2;
