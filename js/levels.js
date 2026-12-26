@@ -71,6 +71,30 @@ const LEVELS = [
     spores: [],
     rails: [],
   },
+  {
+    id: 4,
+    name: "Spore Garden",
+    subtitle: "Time your beam past the slowly drifting spores.",
+    parMoves: 4,
+    sources: [
+      { id: "s1", x: 140, y: 270, angle: 0, color: "#ffe07d" },
+    ],
+    crystals: [
+      // Solution: c1 = 135 (RIGHT -> UP), c2 = 135 (UP -> RIGHT)
+      { id: "c1", x: 420, y: 270, angle: 45, charge: "petal" },
+      { id: "c2", x: 420, y: 140, angle: 90, charge: "dew" },
+    ],
+    targets: [
+      { id: "t1", x: 790, y: 140, color: "#6df5c1" },
+    ],
+    obstacles: [
+      { x: 560, y: 310, w: 120, h: 48 },
+    ],
+    spores: [
+      { x: 620, y: 230, baseX: 620, baseY: 220, ampX: 0, ampY: 115, speed: 0.75, phase: 0, radius: 22 },
+    ],
+    rails: [],
+  },
 ];
 
 window.LEVELS = LEVELS;
