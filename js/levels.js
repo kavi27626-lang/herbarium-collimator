@@ -121,6 +121,34 @@ const LEVELS = [
     ],
     spores: [],
   },
+  {
+    id: 6,
+    name: "Dual Conservatory",
+    subtitle: "Steer both rays through two linked crystal chambers.",
+    parMoves: 7,
+    sources: [
+      { id: "s1", x: 130, y: 140, angle: 0, color: "#ffe07d" },
+      { id: "s2", x: 130, y: 410, angle: 0, color: "#80f0d6" },
+    ],
+    rails: [],
+    crystals: [
+      // Top: c1=45 (RIGHT->DOWN), c2=45 (DOWN->RIGHT)
+      { id: "c1", x: 340, y: 140, angle: 0, charge: "sun" },
+      { id: "c2", x: 340, y: 240, angle: 135, charge: "sun" },
+      // Bottom: c3=135 (RIGHT->UP), c4=135 (UP->RIGHT)
+      { id: "c3", x: 520, y: 410, angle: 45, charge: "dew" },
+      { id: "c4", x: 520, y: 320, angle: 0, charge: "dew" },
+    ],
+    targets: [
+      { id: "t1", x: 790, y: 240, color: "#ffe07d" },
+      { id: "t2", x: 790, y: 320, color: "#80f0d6" },
+    ],
+    obstacles: [
+      { x: 480, y: 110, w: 50, h: 90 },
+      { x: 240, y: 290, w: 120, h: 42 },
+    ],
+    spores: [],
+  },
 ];
 
 window.LEVELS = LEVELS;
