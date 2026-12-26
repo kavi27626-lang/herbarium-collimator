@@ -25,6 +25,28 @@ const LEVELS = [
     spores: [],
     rails: [],
   },
+  {
+    id: 2,
+    name: "Flower Connection",
+    subtitle: "Connect both flower crystals around the mossy hedge.",
+    parMoves: 4,
+    sources: [
+      { id: "s1", x: 150, y: 180, angle: 0, color: "#ffe07d" },
+    ],
+    crystals: [
+      // Solution: c1 = 45 (RIGHT -> DOWN), c2 = 45 (DOWN -> RIGHT)
+      { id: "c1", x: 420, y: 180, angle: 0, charge: "sun" },
+      { id: "c2", x: 420, y: 380, angle: 135, charge: "dew" },
+    ],
+    targets: [
+      { id: "t1", x: 760, y: 380, color: "#6df5c1" },
+    ],
+    obstacles: [
+      { x: 560, y: 140, w: 64, h: 150 },
+    ],
+    spores: [],
+    rails: [],
+  },
 ];
 
 window.LEVELS = LEVELS;
